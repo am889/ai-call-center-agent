@@ -22,6 +22,20 @@ function budget(ip: string, n: number) {
   return true;
 }
 
+const nameCache = new Map<string, string>();
+async function voiceByName(key: string, name: string, visitor: boolean) {
+  const ck = visitor ? "" : name;
+  if (ck && nameCache.has(ck)) return nameCache.get(ck)!;
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v2/voices?search=${encodeURIComponent(name)}&page_size=10`, { headers: { "xi-api-key": key } });
+    if (!r.ok) return "";
+    const j = (await r.json()) as { voices?: { voice_id: string; name: string }[] };
+    const v = j.voices?.find((x) => x.name.toLowerCase().startsWith(name.toLowerCase())) || j.voices?.[0];
+    if (v && ck) nameCache.set(ck, v.voice_id);
+    return v?.voice_id || "";
+  } catch { return ""; }
+}
+
 export async function GET() {
   return NextResponse.json({ serverVoice: !!process.env.ELEVENLABS_API_KEY, defaultVoices: { sahm: process.env.ELEVENLABS_VOICE_SAHM || "", ali: process.env.ELEVENLABS_VOICE_ALI || "" } });
 }
@@ -41,7 +55,9 @@ export async function POST(req: Request) {
   }
 
   const fallbackVoice = body.agentId === "ali" ? process.env.ELEVENLABS_VOICE_ALI : process.env.ELEVENLABS_VOICE_SAHM;
-  const voice = (body.voiceId || fallbackVoice || process.env.ELEVENLABS_VOICE_ID || "").replace(/[^\w]/g, "");
+  let voice = (body.voiceId || fallbackVoice || process.env.ELEVENLABS_VOICE_ID || "").replace(/[^\w]/g, "");
+  // No voice configured: find the agent's designed voice in the account by name ("Salma" / "Nour").
+  if (!voice) voice = await voiceByName(key, body.agentId === "ali" ? "Nour" : "Salma", !!userKey);
   if (!voice) return NextResponse.json({ error: "no-voice" }, { status: 400 });
 
   const model = process.env.ELEVENLABS_MODEL || "eleven_flash_v2_5";

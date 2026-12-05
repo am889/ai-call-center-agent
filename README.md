@@ -2,7 +2,7 @@
 
 A browser-based AI call center platform. The voice agent answers calls in Egyptian Arabic (Masri) and English, identifies the caller, classifies the call, solves it through workflows and APIs or answers from a knowledge base, opens tickets to the right team, books callbacks, records every call, maps it to a contact reason, and hands off to a human with a full summary.
 
-**Live demo:** https://ai-call-center-agent.vercel.app
+**Live demo:** https://sawtdesk.vercel.app
 
 ![Live call](docs/live-call.png)
 
@@ -77,7 +77,7 @@ npm run dev
 | Variable | Purpose |
 |---|---|
 | `ELEVENLABS_API_KEY` | Workspace voice for all visitors (daily budget applies) |
-| `ELEVENLABS_VOICE_SAHM`, `ELEVENLABS_VOICE_ALI` | Default voice IDs per agent |
+| `ELEVENLABS_VOICE_SAHM`, `ELEVENLABS_VOICE_ALI` | Default voice IDs per agent. If empty, the server uses the account voices named "Salma" and "Nour" |
 | `ELEVENLABS_MODEL` | Defaults to `eleven_flash_v2_5` |
 | `TTS_DAILY_CHAR_LIMIT`, `TTS_DAILY_CHAR_LIMIT_PER_IP` | Budget for the workspace voice (defaults 3000 and 900) |
 | `ANTHROPIC_API_KEY` | Not set in the public demo; visitors bring their own |
